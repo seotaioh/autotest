@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>한우물 전략 나침반 PPT 생성</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pptxgenjs/3.12.0/pptxgen.bundle.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', sans-serif; background: linear-gradient(135deg, #0f172a, #1e293b); color: #e2e8f0; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; }
+  .container { max-width: 700px; width: 100%; text-align: center; }
+  h1 { font-size: 28px; margin-bottom: 8px; color: #22d3ee; }
+  p.sub { color: #94a3b8; margin-bottom: 30px; font-size: 14px; }
+  .btn { background: linear-gradient(135deg, #0ea5e9, #2563eb); color: #fff; border: none; padding: 16px 48px; font-size: 18px; border-radius: 12px; cursor: pointer; transition: all 0.3s; box-shadow: 0 4px 20px rgba(14,165,233,0.4); }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(14,165,233,0.6); }
+  .btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+  .status { margin-top: 20px; font-size: 14px; color: #67e8f9; min-height: 24px; }
+  .status.success { color: #34d399; }
+  .status.error { color: #f87171; }
+  .loading { display: none; margin-top: 15px; }
+  .loading.show { display: block; }
+  .spinner { width: 40px; height: 40px; border: 4px solid #334155; border-top: 4px solid #22d3ee; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 10px; }
+  @keyframes spin { 0%{transform:rotate(0)} 100%{transform:rotate(360deg)} }
+  .slides-preview { margin-top: 30px; text-align: left; background: rgba(30,41,59,0.8); border-radius: 12px; padding: 20px; border: 1px solid #334155; }
+  .slides-preview h3 { color: #22d3ee; margin-bottom: 12px; font-size: 16px; }
+  .slide-item { padding: 8px 12px; margin-bottom: 6px; background: rgba(51,65,85,0.5); border-radius: 8px; font-size: 13px; display: flex; gap: 10px; align-items: center; }
+  .slide-num { background: #0ea5e9; color: #fff; width: 24px; height: 24px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: bold; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>㈜한우물 전략 나침반</h1>
+  <p class="sub">아래 버튼을 클릭하면 PPT 파일이 자동 생성 및 다운로드됩니다</p>
+
+  <button class="btn" id="downloadBtn">📥 PPT 다운로드</button>
+
+  <div class="loading" id="loading">
+    <div class="spinner"></div>
+    <div style="color:#67e8f9; font-size:14px;">PPT 생성 중... 잠시만 기다려주세요</div>
+  </div>
+  <div class="status" id="status"></div>
+
+  <div class="slides-preview">
+    <h3>📑 슬라이드 구성 (12페이지)</h3>
+    <div class="slide-item"><span class="slide-num">1</span> 표지 — ㈜한우물 전략 나침반</div>
+    <div class="slide-item"><span class="slide-num">2</span> 비전 및 미션</div>
+    <div class="slide-item"><span class="slide-num">3</span> 4대 전략 축 개요</div>
+    <div class="slide-item"><span class="slide-num">4</span> 기술개발 전략</div>
+    <div class="slide-item"><span class="slide-num">5</span> 전산/데이터 전략</div>
+    <div class="slide-item"><span class="slide-num">6</span> 사업확장 전략</div>
+    <div class="slide-item"><span class="slide-num">7</span> 운영혁신 전략</div>
+    <div class="slide-item"><span class="slide-num">8</span> 제품 개발 현황</div>
+    <div class="slide-item"><span class="slide-num">9</span> 전략 로드맵 타임라인</div>
+    <div class="slide-item"><span class="slide-num">10</span> 1차 나침반 사업</div>
+    <div class="slide-item"><span class="slide-num">11</span> 스킬 개발 및 업무자동화</div>
+    <div class="slide-item"><span class="slide-num">12</span> 전략 방향 종합</div>
+  </div>
+</div>
+
+<script>
+var isGenerating = false;
+
+
+function setStatus(status, type, message) {
+  status.className = 'status' + (type ? ' ' + type : '');
+  status.textContent = message || '';
+}
+
+function setLoading(loading, visible) {
+  loading.className = visible ? 'loading show' : 'loading';
+}
+
+function finishGeneration(btn, loading, status, type, message) {
+  setLoading(loading, false);
+  setStatus(status, type, message);
+  btn.disabled = false;
+  isGenerating = false;
+}
+
+function generatePPT() {
+  var btn = document.getElementById('downloadBtn');
+  var loading = document.getElementById('loading');
+  var status = document.getElementById('status');
+
+  if (!btn || !loading || !status) {
+    return;
+  }
+
+  if (isGenerating) {
+    return;
+  }
+
+  isGenerating = true;
+  btn.disabled = true;
+  setLoading(loading, true);
+  setStatus(status, '', '');
+
+  try {
+    if (typeof PptxGenJS === 'undefined') {
+      throw new Error('PptxGenJS 라이브러리를 불러오지 못했습니다. 네트워크 상태를 확인해주세요.');
+    }
+
+    var pptx = new PptxGenJS();
+    pptx.layout = 'LAYOUT_WIDE';
+    pptx.author = '한우물';
+    pptx.title = '한우물 전략 나침반 2025';
+
+    // 색상 정의
+    var BG = '0F172A', BG2 = '1E293B', BG3 = '334155';
+    var CY = '22D3EE', BL = '3B82F6', PU = '8B5CF6';
+    var GR = '10B981', OR = 'F59E0B', PK = 'EC4899';
+    var WH = 'FFFFFF', GY = '94A3B8', LG = 'CBD5E1';
+    var FN = 'Arial';
+
+    // 공통 함수
+    function hdr(sl, t, sub) {
+      sl.addShape('rect', {x:0, y:0, w:'100%', h:1.1, fill:{color:BG2}});
+      sl.addShape('rect', {x:0, y:1.05, w:'100%', h:0.05, fill:{color:CY}});
+      sl.addText(t, {x:0.6, y:0.15, w:8, h:0.5, fontSize:24, bold:true, color:CY, fontFace:FN});
+      if(sub) sl.addText(sub, {x:0.6, y:0.6, w:8, h:0.35, fontSize:12, color:GY, fontFace:FN});
+    }
+    function ftr(sl, n) {
+      sl.addShape('rect', {x:0, y:7.1, w:'100%', h:0.4, fill:{color:BG2}});
+      sl.addText('한우물 전략 나침반', {x:0.6, y:7.15, w:4, h:0.3, fontSize:8, color:GY, fontFace:FN});
+      sl.addText(n+' / 12', {x:11.5, y:7.15, w:1.5, h:0.3, fontSize:8, color:GY, align:'right', fontFace:FN});
+    }
+    function card(sl, x, y, w, h, title, items, col) {
+      sl.addShape('roundRect', {x:x, y:y, w:w, h:h, fill:{color:BG2}, rectRadius:0.1, line:{color:BG3, width:1}});
+      sl.addText(title, {x:x+0.15, y:y+0.08, w:w-0.3, h:0.35, fontSize:13, bold:true, color:col, fontFace:FN});
+      for(var i=0; i<items.length; i++) {
+        sl.addText('• '+items[i], {x:x+0.15, y:y+0.45+i*0.28, w:w-0.3, h:0.26, fontSize:10, color:LG, fontFace:FN});
+      }
+    }
+
+    // ===== 슬라이드 1: 표지 =====
+    var s1 = pptx.addSlide();
+    s1.background = {fill:BG};
+    s1.addShape('rect', {x:0, y:3.2, w:'100%', h:0.06, fill:{color:CY}});
+    s1.addText('(주)한우물', {x:1, y:1.5, w:11, h:0.8, fontSize:20, color:GY, align:'center', fontFace:FN});
+    s1.addText('전략 나침반', {x:1, y:2.2, w:11, h:1, fontSize:44, bold:true, color:CY, align:'center', fontFace:FN});
+    s1.addText('미래 산업 비전 & 전략 로드맵', {x:1, y:3.5, w:11, h:0.6, fontSize:18, color:LG, align:'center', fontFace:FN});
+    s1.addText('2025년 전략 기획', {x:1, y:4.8, w:11, h:0.5, fontSize:14, color:GY, align:'center', fontFace:FN});
+    s1.addText('1985년 설립 | 40년 전해조 기반 수처리 기술', {x:1, y:5.5, w:11, h:0.4, fontSize:11, color:GY, align:'center', fontFace:FN});
+
+    // ===== 슬라이드 2: 비전 및 미션 =====
+    var s2 = pptx.addSlide();
+    s2.background = {fill:BG};
+    hdr(s2, '비전 및 미션', '(주)한우물의 3대 핵심 비전');
+    ftr(s2, '2');
+    var visions = [
+      {title:'40년 기술력', desc:'전해조 기반\n수처리 기술 선도', col:CY},
+      {title:'고령친화 제품', desc:'얼음정수기\n시장 확대', col:BL},
+      {title:'디지털 전환', desc:'AI/데이터 기반\n업무혁신', col:PU}
+    ];
+    for(var i=0; i<visions.length; i++) {
+      var vx = 1.2 + i*3.8;
+      s2.addShape('roundRect', {x:vx, y:1.6, w:3.4, h:2.5, fill:{color:BG2}, rectRadius:0.15, line:{color:visions[i].col, width:2}});
+      s2.addText(visions[i].title, {x:vx, y:2.0, w:3.4, h:0.5, fontSize:18, bold:true, color:visions[i].col, align:'center', fontFace:FN});
+      s2.addText(visions[i].desc, {x:vx+0.2, y:2.6, w:3, h:0.9, fontSize:12, color:LG, align:'center', fontFace:FN});
+    }
+    s2.addShape('roundRect', {x:1.2, y:4.6, w:10.6, h:1.8, fill:{color:BG2}, rectRadius:0.1, line:{color:BG3, width:1}});
+    s2.addText('핵심 가치', {x:1.5, y:4.7, w:3, h:0.4, fontSize:14, bold:true, color:OR, fontFace:FN});
+    s2.addText('- 고객 중심의 수처리 솔루션\n- 지속가능한 기술 혁신\n- 고령사회 맞춤형 제품 개발\n- 데이터 기반 의사결정', {x:1.5, y:5.1, w:10, h:1.2, fontSize:11, color:LG, fontFace:FN, lineSpacingMultiple:1.3});
+
+    // ===== 슬라이드 3: 4대 전략 축 =====
+    var s3 = pptx.addSlide();
+    s3.background = {fill:BG};
+    hdr(s3, '4대 전략 축 개요');
+    ftr(s3, '3');
+    var axes = [
+      {title:'기술개발', items:['제빙기 (오거, 핑거)','펌프 & 모터 기술','터치스크린 UI/UX','온수모듈 (100C)','PCB 제어 알고리즘'], col:CY},
+      {title:'전산/데이터', items:['ERP 업그레이드','Claude 스킬 개발','OPAL/n8n/Make 연동','클라우드 연결','DB 현황 보고 자동화'], col:PU},
+      {title:'사업확장', items:['정부지원사업 확대','유통사업 진출','OEM 사업 확장','일본시장 진출','브랜딩 강화'], col:GR},
+      {title:'운영혁신', items:['파주 공장 증설','연구소 조직 관리','품질팀 조직 변화','자금운영 개선','업무자동화'], col:OR}
+    ];
+    for(var i=0; i<axes.length; i++) {
+      card(s3, 0.5+i*3.1, 1.4, 2.9, 2.6, axes[i].title, axes[i].items, axes[i].col);
+    }
+    s3.addShape('roundRect', {x:0.5, y:4.3, w:12.3, h:2.4, fill:{color:BG2}, rectRadius:0.1, line:{color:OR, width:1}});
+    s3.addText('큰일 벌이기 프로젝트', {x:0.8, y:4.4, w:6, h:0.4, fontSize:14, bold:true, color:OR, fontFace:FN});
+    var bp = ['오거 얼음정수기 (소형/중형 개발)','파주 공장 증설/부동산 매입','연구소/품질팀 조직 변화','전산 인프라 데이터 관리 체계','유통 채널별 맞춤 아이템','Claude/OPAL/n8n 업무 자동화'];
+    for(var i=0; i<bp.length; i++) {
+      var col2 = i%3, row2 = Math.floor(i/3);
+      s3.addText('▶ '+bp[i], {x:0.8+col2*4.1, y:4.9+row2*0.7, w:3.9, h:0.5, fontSize:10, color:LG, fontFace:FN});
+    }
+
+    // ===== 슬라이드 4: 기술개발 전략 =====
+    var s4 = pptx.addSlide();
+    s4.background = {fill:BG};
+    hdr(s4, '기술개발 전략', '핵심 기술 개발 방향 및 추진 과제');
+    ftr(s4, '4');
+    var tech = [
+      {title:'제빙기 기술', items:['오거식 소형/중형','핑거식 얼음정수기','용출검사 체계 구축']},
+      {title:'펌프 & 모터', items:['Diaphragm Pump 분석','모터 효율 최적화','소음 저감 기술']},
+      {title:'터치스크린', items:['UI/UX 개발','사용자 인터페이스','고령자 친화 설계']},
+      {title:'제어 시스템', items:['PCB 제어 알고리즘','pH/온도 센싱','InterLock 개발']},
+      {title:'온수 모듈', items:['100C Module','Crack 원인 분석','안전성 강화']},
+      {title:'미래 기술', items:['딥러닝/머신러닝','빅데이터 활용','AI 품질관리']}
+    ];
+    for(var i=0; i<tech.length; i++) {
+      var c = i%3, r = Math.floor(i/3);
+      card(s4, 0.5+c*4.15, 1.4+r*2.8, 3.9, 2.5, tech[i].title, tech[i].items, CY);
+    }
+
+    // ===== 슬라이드 5: 전산/데이터 전략 =====
+    var s5 = pptx.addSlide();
+    s5.background = {fill:BG};
+    hdr(s5, '전산 및 데이터 전략', '디지털 전환 및 업무 자동화 체계');
+    ftr(s5, '5');
+    var digi = [
+      {title:'ERP 업그레이드', items:['시스템 고도화','데이터 분석 강화','실시간 모니터링']},
+      {title:'Claude 스킬 개발', items:['사업계획 스킬','품질관리 스킬','보고 자동화 스킬']},
+      {title:'자동화 연동', items:['OPAL/n8n/Make','GPT 연동','워크플로우 구축']},
+      {title:'클라우드 연결', items:['Google Drive','OneDrive','NAS 연동']}
+    ];
+    for(var i=0; i<digi.length; i++) {
+      card(s5, 0.5+i*3.1, 1.4, 2.9, 2.3, digi[i].title, digi[i].items, PU);
+    }
+    s5.addShape('roundRect', {x:0.5, y:4.1, w:12.3, h:2.5, fill:{color:BG2}, rectRadius:0.1, line:{color:PU, width:1}});
+    s5.addText('DB 현황 보고 자동화 체계', {x:0.8, y:4.2, w:6, h:0.4, fontSize:13, bold:true, color:PU, fontFace:FN});
+    var dbI = ['재무제표 분석 자동화','생산현황 모니터링','A/S 불량 데이터 분석','렌탈 고객 분석','월자금 보고 자동화','PH 실험 데이터 관리'];
+    for(var i=0; i<dbI.length; i++) {
+      var c=i%3, r=Math.floor(i/3);
+      s5.addText('▶ '+dbI[i], {x:0.8+c*4.1, y:4.7+r*0.6, w:3.9, h:0.45, fontSize:10, color:LG, fontFace:FN});
+    }
+
+    // ===== 슬라이드 6: 사업확장 전략 =====
+    var s6 = pptx.addSlide();
+    s6.background = {fill:BG};
+    hdr(s6, '사업확장 전략', '매출채널 다변화 및 시장 확대');
+    ftr(s6, '6');
+    var biz = [
+      {title:'정부지원사업 확대', desc:'로봇 컨설팅, 벤처인증,\nR&D 지원사업 적극 참여', col:GR},
+      {title:'유통사업 진출', desc:'채널별 맞춤 아이템 개발,\n신규 유통 파트너십 구축', col:BL},
+      {title:'OEM 사업 확장', desc:'OEM 전략과 전술 준비,\n생산 역량 확대', col:CY},
+      {title:'일본시장 진출', desc:'해외 시장 진출 전략 수립,\n인증 및 규격 대응', col:PU},
+      {title:'브랜딩 강화', desc:'전략 로드맵 수립,\n한우물 브랜드 인지도 향상', col:OR},
+      {title:'매출채널 다변화', desc:'온/오프라인 채널 확대,\nB2B/B2C 병행 전략', col:PK}
+    ];
+    for(var i=0; i<biz.length; i++) {
+      var c=i%3, r=Math.floor(i/3);
+      var bx = 0.5+c*4.15, by = 1.4+r*2.7;
+      s6.addShape('roundRect', {x:bx, y:by, w:3.9, h:2.3, fill:{color:BG2}, rectRadius:0.1, line:{color:biz[i].col, width:1}});
+      s6.addText(biz[i].title, {x:bx+0.15, y:by+0.15, w:3.6, h:0.4, fontSize:14, bold:true, color:biz[i].col, fontFace:FN});
+      s6.addText(biz[i].desc, {x:bx+0.15, y:by+0.7, w:3.6, h:1.2, fontSize:11, color:LG, fontFace:FN});
+    }
+
+    // ===== 슬라이드 7: 운영혁신 전략 =====
+    var s7 = pptx.addSlide();
+    s7.background = {fill:BG};
+    hdr(s7, '운영혁신 전략', '생산/조직/자금 운영 혁신 방향');
+    ftr(s7, '7');
+    var ops = [
+      {title:'파주 공장 증설', items:['공장 확장/부동산 매입','생산라인 증설','스마트팩토리 추진'], col:OR},
+      {title:'조직 관리', items:['연구소 조직 재편','품질팀 조직 변화','역할 재정의'], col:GR},
+      {title:'자금운영 개선', items:['금융 인프라 구축','월자금 보고 체계','투자 효율화'], col:BL},
+      {title:'업무자동화', items:['로봇 컨설팅 도입','생산현황 모니터링','프로세스 자동화'], col:PU}
+    ];
+    for(var i=0; i<ops.length; i++) {
+      card(s7, 0.5+i*3.1, 1.4, 2.9, 2.5, ops[i].title, ops[i].items, ops[i].col);
+    }
+    s7.addShape('roundRect', {x:0.5, y:4.3, w:12.3, h:2.3, fill:{color:BG2}, rectRadius:0.1});
+    s7.addText('운영혁신 핵심 방향', {x:0.8, y:4.4, w:6, h:0.4, fontSize:13, bold:true, color:OR, fontFace:FN});
+    s7.addText('1. 파주 공장 물리적 확장을 통한 생산능력 확대\n2. 연구소/품질팀 조직 재편으로 R&D 역량 강화\n3. 자금운영 개선을 통한 안정적 경영기반 구축\n4. 로봇/자동화 도입을 통한 생산성 향상', {x:0.8, y:4.9, w:11.5, h:1.5, fontSize:11, color:LG, fontFace:FN, lineSpacingMultiple:1.4});
+
+    // ===== 슬라이드 8: 제품 개발 현황 =====
+    var s8 = pptx.addSlide();
+    s8.background = {fill:BG};
+    hdr(s8, '제품 개발 현황', '주요 제품별 개발 진행률 및 과제');
+    ftr(s8, '8');
+    var prods = [
+      {name:'ICH3000', st:'개발완료 → 인증', pct:85, col:CY, tasks:['금형 수정 (받침대, 돌기, 본체)','온수모듈 Crack 원인 확인','UV LED 입수압 Sealing','열에너지등급 테스트 종료']},
+      {name:'EP7000N', st:'인증 진행중', pct:70, col:GR, tasks:['Process Check','pH관련 Table 분석','전자파 인증','물인증 접수 준비']},
+      {name:'EP7100', st:'개발 진행중', pct:55, col:PU, tasks:['Process 정립 준비','사설 전자파 테스트','인증용 PCB 제작 (30Sets)','4.5L 출수제어 방법 강구']},
+      {name:'신규 아이템', st:'기획/연구', pct:25, col:OR, tasks:['오거 소형/중형 얼음정수기','Touch Screen 개발','냉수 직수Type','InterLock 개발']}
+    ];
+    for(var i=0; i<prods.length; i++) {
+      var c=i%2, r=Math.floor(i/2);
+      var px=0.5+c*6.3, py=1.4+r*2.8;
+      var p = prods[i];
+      s8.addShape('roundRect', {x:px, y:py, w:6, h:2.5, fill:{color:BG2}, rectRadius:0.1, line:{color:p.col, width:1}});
+      s8.addText(p.name, {x:px+0.2, y:py+0.1, w:2.5, h:0.4, fontSize:16, bold:true, color:p.col, fontFace:FN});
+      s8.addText(p.st+'  |  '+p.pct+'%', {x:px+2.5, y:py+0.1, w:3.3, h:0.4, fontSize:11, color:GY, align:'right', fontFace:FN});
+      s8.addShape('roundRect', {x:px+0.2, y:py+0.55, w:5.6, h:0.2, fill:{color:BG3}, rectRadius:0.1});
+      s8.addShape('roundRect', {x:px+0.2, y:py+0.55, w:5.6*p.pct/100, h:0.2, fill:{color:p.col}, rectRadius:0.1});
+      for(var t=0; t<p.tasks.length; t++) {
+        s8.addText('▶ '+p.tasks[t], {x:px+0.3, y:py+0.85+t*0.35, w:5.4, h:0.3, fontSize:10, color:LG, fontFace:FN});
+      }
+    }
+
+    // ===== 슬라이드 9: 로드맵 타임라인 =====
+    var s9 = pptx.addSlide();
+    s9.background = {fill:BG};
+    hdr(s9, '전략 로드맵 타임라인', '단계별 추진 계획');
+    ftr(s9, '9');
+    s9.addShape('rect', {x:1.3, y:1.5, w:0.06, h:5.2, fill:{color:BG3}});
+    var phases = [
+      {phase:'1단계 (현재~6개월)', items:['ICH3000 양산 체제 확립','EP7000N/EP7100 인증 완료','Claude 스킬 기반 업무 자동화','정부지원사업 신청'], col:CY},
+      {phase:'2단계 (6개월~1년)', items:['오거 얼음정수기 개발 착수','ERP 업그레이드 및 데이터 체계','유통채널 파트너십 구축','OEM 사업 확대'], col:BL},
+      {phase:'3단계 (1년~2년)', items:['파주 공장 증설/확장','일본 시장 진출','AI/빅데이터 기반 품질관리','브랜드 인지도 강화'], col:PU},
+      {phase:'4단계 (2년 이후)', items:['스마트팩토리 완성','글로벌 시장 확대','신규 사업 영역 다각화','지속가능 성장 체계 확립'], col:PK}
+    ];
+    for(var i=0; i<phases.length; i++) {
+      var fy = 1.5 + i*1.3;
+      s9.addShape('ellipse', {x:1.1, y:fy+0.05, w:0.45, h:0.45, fill:{color:phases[i].col}});
+      s9.addText(phases[i].phase, {x:1.8, y:fy, w:3, h:0.5, fontSize:13, bold:true, color:phases[i].col, fontFace:FN});
+      for(var j=0; j<phases[i].items.length; j++) {
+        s9.addText('- '+phases[i].items[j], {x:4.6, y:fy-0.1+j*0.23, w:8.0, h:0.24, fontSize:9, color:LG, fontFace:FN});
+      }
+    }
+
+    // ===== 슬라이드 10: 1차 나침반 사업 =====
+    var s10 = pptx.addSlide();
+    s10.background = {fill:BG};
+    hdr(s10, '1차 나침반 사업', '6대 핵심 추진 사업');
+    ftr(s10, '10');
+    var comp = [
+      {title:'정부지원사업', desc:'신규아이템 확장 전략'},
+      {title:'유통사업 진출', desc:'신규/기존 아이템 확장'},
+      {title:'브랜딩 강화', desc:'전략 로드맵 수립'},
+      {title:'OEM 사업 확장', desc:'전략과 전술 준비'},
+      {title:'자금운영 개선', desc:'금융 인프라 구축'},
+      {title:'개발-사업화 연계', desc:'정부시책 연계'}
+    ];
+    for(var i=0; i<comp.length; i++) {
+      var c=i%3, r=Math.floor(i/3);
+      var cx=0.8+c*4, cy=1.5+r*2.5;
+      s10.addShape('roundRect', {x:cx, y:cy, w:3.6, h:2, fill:{color:BG2}, rectRadius:0.12, line:{color:CY, width:1}});
+      s10.addText(comp[i].title, {x:cx, y:cy+0.4, w:3.6, h:0.5, fontSize:16, bold:true, color:WH, align:'center', fontFace:FN});
+      s10.addText(comp[i].desc, {x:cx, y:cy+1.0, w:3.6, h:0.4, fontSize:11, color:GY, align:'center', fontFace:FN});
+    }
+
+    // ===== 슬라이드 11: 스킬 개발 =====
+    var s11 = pptx.addSlide();
+    s11.background = {fill:BG};
+    hdr(s11, '스킬 개발 및 업무자동화', '역량 강화 및 자동화 연동 체계');
+    ftr(s11, '11');
+    var sk = [
+      {cat:'사업기획', skills:['사업계획','PPT','시장조사','상품기획','개발기획'], col:CY},
+      {cat:'운영관리', skills:['품질관리','생산관리','생산공정','ERP 분석','임금 분석'], col:GR},
+      {cat:'보고체계', skills:['대표이사보고','부서모니터링','월자금보고','A/S불량보고','주간보고'], col:OR},
+      {cat:'데이터/AI', skills:['DB현황보고','재무제표분석','PH실험','렌탈고객분석','문제해결'], col:PU}
+    ];
+    for(var i=0; i<sk.length; i++) {
+      var sy = 1.5 + i*1.2;
+      s11.addShape('roundRect', {x:0.5, y:sy, w:2.2, h:0.8, fill:{color:sk[i].col}, rectRadius:0.08});
+      s11.addText(sk[i].cat, {x:0.5, y:sy, w:2.2, h:0.8, fontSize:12, bold:true, color:WH, align:'center', fontFace:FN});
+      for(var j=0; j<sk[i].skills.length; j++) {
+        s11.addShape('roundRect', {x:3+j*2, y:sy+0.05, w:1.8, h:0.7, fill:{color:BG2}, rectRadius:0.06, line:{color:sk[i].col, width:1}});
+        s11.addText(sk[i].skills[j], {x:3+j*2, y:sy+0.05, w:1.8, h:0.7, fontSize:9, color:LG, align:'center', fontFace:FN});
+      }
+    }
+    s11.addShape('roundRect', {x:0.5, y:6.2, w:12.3, h:0.6, fill:{color:BG2}, rectRadius:0.08});
+    s11.addText('자동화 연동:  Claude + OPAL + n8n + Make + GPT  →  Google Drive / OneDrive / NAS', {x:0.8, y:6.2, w:11.8, h:0.6, fontSize:10, color:PU, align:'center', fontFace:FN});
+
+    // ===== 슬라이드 12: 전략 방향 종합 =====
+    var s12 = pptx.addSlide();
+    s12.background = {fill:BG};
+    hdr(s12, '전략 방향 종합', '단기/중기/장기 비전별 핵심 목표');
+    ftr(s12, '12');
+    var sum = [
+      {period:'단기 (6개월)', items:['ICH3000 양산 안정화','Claude 스킬 업무 효율화','정부지원사업 수주','EP 시리즈 인증 완료'], col:CY},
+      {period:'중기 (1년)', items:['오거 얼음정수기 개발','유통채널 진출','ERP 고도화','OEM 사업 확대'], col:BL},
+      {period:'장기 (2년)', items:['파주 공장 확장','일본 시장 진출','스마트팩토리 구축','AI 품질관리 체계'], col:PU},
+      {period:'비전 (3년+)', items:['글로벌 수처리 기업','AI 기반 운영 체계','신사업 다각화','지속가능 성장'], col:PK}
+    ];
+    for(var i=0; i<sum.length; i++) {
+      var sx = 0.5 + i*3.1;
+      s12.addShape('roundRect', {x:sx, y:1.4, w:2.9, h:3.5, fill:{color:BG2}, rectRadius:0.1, line:{color:sum[i].col, width:2}});
+      s12.addShape('roundRect', {x:sx+0.3, y:1.55, w:2.3, h:0.5, fill:{color:sum[i].col}, rectRadius:0.06});
+      s12.addText(sum[i].period, {x:sx+0.3, y:1.55, w:2.3, h:0.5, fontSize:12, bold:true, color:WH, align:'center', fontFace:FN});
+      for(var j=0; j<sum[i].items.length; j++) {
+        s12.addText('▶ '+sum[i].items[j], {x:sx+0.2, y:2.2+j*0.55, w:2.5, h:0.4, fontSize:10, color:LG, fontFace:FN});
+      }
+    }
+    s12.addShape('roundRect', {x:1.5, y:5.3, w:10.3, h:1.5, fill:{color:'0D1B2A'}, rectRadius:0.12, line:{color:CY, width:2}});
+    s12.addText('40년 수처리 기술력을 기반으로,\nAI/디지털 전환과 고령친화 제품으로\n글로벌 시장을 선도하는 기업', {x:1.8, y:5.4, w:9.7, h:1.3, fontSize:14, bold:true, color:CY, align:'center', fontFace:FN, lineSpacingMultiple:1.3});
+
+    // ===== 파일 저장 =====
+    pptx.writeFile({fileName:'한우물_전략나침반_2025.pptx'})
+      .then(function() {
+        finishGeneration(btn, loading, status, 'success', '✅ PPT 다운로드 완료!');
+      })
+      .catch(function(err) {
+        finishGeneration(btn, loading, status, 'error', '❌ 오류: ' + err.message);
+      });
+
+  } catch(e) {
+    finishGeneration(btn, loading, status, 'error', '❌ 생성 오류: ' + e.message);
+  }
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+  var btn = document.getElementById('downloadBtn');
+  var status = document.getElementById('status');
+
+  if (!btn || !status) {
+    return;
+  }
+
+  btn.addEventListener('click', generatePPT);
+
+  if (typeof PptxGenJS === 'undefined') {
+    btn.disabled = true;
+    setStatus(status, 'error', '❌ PPT 라이브러리 로딩 실패: 인터넷 연결 상태를 확인해주세요.');
+  }
+});
+</script>
+</body>
+</html>
