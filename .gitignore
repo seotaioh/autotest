@@ -1,0 +1,13 @@
+# MCP 관련 비밀정보 / 로컬 상태
+.env
+.env.mcp
+.env.local
+.mcp-memory.json
+.mcp.local.json
+
+# Claude Code 로컬 설정 (개인별 설정이므로 공유하지 않음)
+.claude/settings.local.json
+
+# Node
+node_modules/
+npm-debug.log*
